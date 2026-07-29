@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base Layer Resets ─────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-soc-bg text-white font-sans;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Light theme overrides */
+  body.theme-light {
+    @apply bg-slate-50 text-slate-900;
+    --soc-bg:      #F8FAFC;
+    --soc-card:    #FFFFFF;
+    --soc-border:  #E2E8F0;
+    --soc-muted:   #64748B;
+    --soc-subtle:  #94A3B8;
+    --soc-surface: #F1F5F9;
+    --soc-elevated:#FFFFFF;
+  }
+
+  /* Custom thin scrollbars for data-dense SOC views */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+  }
+  *::-webkit-scrollbar       { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+  body.theme-light *::-webkit-scrollbar-thumb { background: #CBD5E1; }
+
+  /* Remove default button styles */
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  /* Global focus ring — design-system consistent */
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ─── Skeleton shimmer animation ─────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ─── Radix animation utilities ───────────────────────────────────────────────── */
+@layer utilities {
+  .animate-in     { animation-duration: 200ms; animation-fill-mode: both; }
+  .animate-out    { animation-duration: 200ms; animation-fill-mode: both; }
+  .fade-in-0      { animation-name: fadeIn; }
+  .fade-out-0     { animation-name: fadeOut; }
+  .zoom-in-95     { animation-name: zoomIn95; }
+  .zoom-out-95    { animation-name: zoomOut95; }
+  .slide-in-from-top-2       { animation-name: slideInFromTop2; }
+  .slide-out-to-top-2        { animation-name: slideOutToTop2; }
+  .slide-in-from-right       { animation-name: slideInFromRight; }
+  .slide-out-to-right        { animation-name: slideOutToRight; }
+  .slide-in-from-right-4     { animation-name: slideInFromRight4; }
+  .slide-in-from-left-1      { animation-name: slideInFromLeft1; }
+  .slide-in-from-right-1     { animation-name: slideInFromRight1; }
+  .slide-in-from-bottom-1    { animation-name: slideInFromBottom1; }
+  .slide-in-from-top-1       { animation-name: slideInFromTop1; }
+}
+
+@keyframes fadeIn    { from { opacity: 0 }             to { opacity: 1 } }
+@keyframes fadeOut   { from { opacity: 1 }             to { opacity: 0 } }
+@keyframes zoomIn95  { from { opacity: 0; transform: scale(.95) } to { opacity: 1; transform: scale(1) } }
+@keyframes zoomOut95 { from { opacity: 1; transform: scale(1) }   to { opacity: 0; transform: scale(.95) } }
+@keyframes slideInFromTop2    { from { opacity: 0; transform: translateY(-8px) }  to { opacity: 1; transform: translateY(0) } }
+@keyframes slideOutToTop2     { from { opacity: 1; transform: translateY(0) }     to { opacity: 0; transform: translateY(-8px) } }
+@keyframes slideInFromRight   { from { transform: translateX(100%) }              to { transform: translateX(0) } }
+@keyframes slideOutToRight    { from { transform: translateX(0) }                 to { transform: translateX(100%) } }
+@keyframes slideInFromRight4  { from { opacity: 0; transform: translateX(16px) }  to { opacity: 1; transform: translateX(0) } }
+@keyframes slideInFromLeft1   { from { opacity: 0; transform: translateX(-4px) }  to { opacity: 1; transform: translateX(0) } }
+@keyframes slideInFromRight1  { from { opacity: 0; transform: translateX(4px) }   to { opacity: 1; transform: translateX(0) } }
+@keyframes slideInFromBottom1 { from { opacity: 0; transform: translateY(4px) }   to { opacity: 1; transform: translateY(0) } }
+@keyframes slideInFromTop1    { from { opacity: 0; transform: translateY(-4px) }  to { opacity: 1; transform: translateY(0) } }

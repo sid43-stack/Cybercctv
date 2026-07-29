@@ -1,0 +1,38 @@
+# Python
+backend/venv/
+venv/
+*.pyc
+__pycache__/
+
+# Node / JS
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/tsconfig.tsbuildinfo
+
+# Database
+database/*.db
+!database/.gitkeep
+
+# Reports
+reports/*.pdf
+!reports/.gitkeep
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Environments and secrets
+.env
+.env.local
+.env.*.local
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
