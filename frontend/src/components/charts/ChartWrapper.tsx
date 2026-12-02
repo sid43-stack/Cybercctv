@@ -139,7 +139,7 @@ export const DoughnutChart: React.FC<DoughnutChartProps> = ({
     CHART_COLORS.muted,
     CHART_COLORS.success,
     CHART_COLORS.warning,
-    '#F97316',
+    CHART_COLORS.orange,
     CHART_COLORS.danger,
   ];
 

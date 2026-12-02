@@ -122,8 +122,8 @@ const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [lastFetched, setLastFetched] = useState<Date | null>(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const fetchData = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const [alertRes, logRes] = await Promise.all([
         alertsApi.list(),
@@ -135,11 +135,15 @@ const DashboardPage: React.FC = () => {
     } catch {
       // Error handled gracefully — charts show empty state
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void fetchData(); }, [fetchData]);
+  useEffect(() => {
+    void fetchData();
+    const interval = window.setInterval(() => void fetchData(false), 30000);
+    return () => window.clearInterval(interval);
+  }, [fetchData]);
 
   // ── Computed values ────────────────────────────────────────────────────────
 
@@ -155,19 +159,20 @@ const DashboardPage: React.FC = () => {
   const topIPs         = topSourceIPs(alerts);
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="p-6 lg:p-8 space-y-6">
 
       {/* ── Header row ──────────────────────────────────────────────────────── */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-h2 text-white font-semibold">Security Overview</h2>
+          <h2 className="text-h2 text-white font-semibold tracking-tight">Security Overview</h2>
           <p className="text-caption text-soc-muted mt-1">
-            Real-time threat monitoring and incident management
+            Real-time threat monitoring, triage, and system health
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           {lastFetched && (
-            <span className="text-xs text-soc-muted flex items-center gap-1.5">
+            <span className="text-xs text-soc-muted flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-soc-card border border-soc-border">
+              <span className="soc-live-dot h-2 w-2 rounded-full bg-soc-success" aria-hidden="true" />
               <Clock size={12} aria-hidden="true" />
               Updated {formatTimestamp(lastFetched.toISOString())}
             </span>
@@ -181,66 +186,74 @@ const DashboardPage: React.FC = () => {
           >
             Refresh
           </Button>
+          <Link to="/logs">
+            <Button variant="primary" size="sm" leftIcon={<FileText size={14} />}>
+              Upload Logs
+            </Button>
+          </Link>
         </div>
       </div>
 
       {/* ── Security Health Score + KPI Stats ──────────────────────────────── */}
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-stretch">
         {/* Health Score */}
         {loading ? (
-          <div className="col-span-3">
+          <div className="col-span-1 xl:col-span-4">
             <SkeletonStatCard className="h-full" />
           </div>
         ) : (
-          <Card variant="default" padding="md" className="col-span-3 flex flex-col justify-between">
-            <div>
-              <p className="text-caption font-semibold text-soc-muted uppercase tracking-wider mb-4">
+          <Card variant="default" padding="md" className="col-span-1 xl:col-span-4 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold text-soc-muted uppercase tracking-wider">
                 Security Health Score
               </p>
-              {/* Score arc visual */}
-              <div className="flex flex-col items-center py-4">
-                <div className="relative w-28 h-28 mb-4">
-                  <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                    {/* Track */}
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="#334155" strokeWidth="10" />
-                    {/* Progress */}
-                    <circle
-                      cx="50" cy="50" r="42"
-                      fill="none"
-                      stroke={healthScore >= 85 ? '#22C55E' : healthScore >= 60 ? '#F59E0B' : '#EF4444'}
-                      strokeWidth="10"
-                      strokeLinecap="round"
-                      strokeDasharray={`${2 * Math.PI * 42}`}
-                      strokeDashoffset={`${2 * Math.PI * 42 * (1 - healthScore / 100)}`}
-                      className="transition-all duration-500"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-bold text-white">{healthScore}</span>
-                    <span className="text-xs text-soc-muted">/100</span>
-                  </div>
-                </div>
-                <span className={`text-lg font-bold ${health.color}`}>{health.label}</span>
-                <p className="text-xs text-soc-muted mt-1 text-center">
-                  {unresolvedAlerts.length} unresolved threat{unresolvedAlerts.length !== 1 ? 's' : ''}
-                </p>
-              </div>
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full bg-soc-elevated ${health.color}`}>
+                {health.label}
+              </span>
             </div>
-            <div className="pt-4 border-t border-soc-border space-y-2">
-              {(['Critical', 'High', 'Medium'] as const).map((sev) => (
-                <div key={sev} className="flex items-center justify-between">
-                  <SeverityBadge severity={sev} showDot />
-                  <span className="text-caption font-semibold text-white">
-                    {alerts.filter((a) => a.severity === sev && a.status !== 'Resolved').length}
-                  </span>
+
+            <div className="flex items-center gap-6 py-3">
+              <div className="relative w-24 h-24 flex-shrink-0">
+                <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--soc-border))" strokeWidth="10" />
+                  <circle
+                    cx="50" cy="50" r="42"
+                    fill="none"
+                    stroke={healthScore >= 85 ? 'rgb(var(--soc-success))' : healthScore >= 60 ? 'rgb(var(--soc-warning))' : 'rgb(var(--soc-danger))'}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 42}`}
+                    strokeDashoffset={`${2 * Math.PI * 42 * (1 - healthScore / 100)}`}
+                    className="transition-all duration-500"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-2xl font-bold text-white leading-none">{healthScore}</span>
+                  <span className="text-[11px] text-soc-muted mt-0.5">/100</span>
                 </div>
-              ))}
+              </div>
+
+              <div className="flex-1 space-y-2 min-w-0">
+                <p className="text-xs text-soc-muted">
+                  {unresolvedAlerts.length} unresolved threat{unresolvedAlerts.length !== 1 ? 's' : ''} active
+                </p>
+                <div className="space-y-1.5 pt-1">
+                  {(['Critical', 'High', 'Medium'] as const).map((sev) => (
+                    <div key={sev} className="flex items-center justify-between">
+                      <SeverityBadge severity={sev} showDot />
+                      <span className="text-caption font-semibold text-white">
+                        {alerts.filter((a) => a.severity === sev && a.status !== 'Resolved').length}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </Card>
         )}
 
         {/* KPI Stats */}
-        <div className="col-span-9 grid grid-cols-3 gap-4 content-start">
+        <div className="col-span-1 xl:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4 content-between">
           {loading ? (
             Array.from({ length: 3 }).map((_, i) => <SkeletonStatCard key={i} />)
           ) : (
@@ -270,12 +283,12 @@ const DashboardPage: React.FC = () => {
           )}
           {/* Severity breakdown row */}
           {loading ? (
-            <div className="col-span-3"><Skeleton className="h-20 rounded-xl" /></div>
+            <div className="col-span-1 sm:col-span-3"><Skeleton className="h-20 rounded-xl" /></div>
           ) : (
-            <div className="col-span-3 bg-soc-card border border-soc-border rounded-xl px-6 py-4 flex items-center justify-between gap-4">
+            <div className="col-span-1 sm:col-span-3 bg-soc-card border border-soc-border rounded-xl px-4 py-3.5 grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-soc-border/60 gap-y-3 sm:gap-y-0">
               {(['Info', 'Low', 'Medium', 'High', 'Critical'] as const).map((sev) => (
-                <div key={sev} className="flex flex-col items-center gap-1.5 flex-1">
-                  <span className="text-2xl font-bold text-white">{svCounts[sev]}</span>
+                <div key={sev} className="flex flex-col items-center justify-center gap-1.5 px-2 pt-2 sm:pt-0 first:pt-0">
+                  <span className="text-xl font-bold text-white leading-none">{svCounts[sev]}</span>
                   <SeverityBadge severity={sev} showDot={false} />
                 </div>
               ))}
@@ -285,9 +298,9 @@ const DashboardPage: React.FC = () => {
       </div>
 
       {/* ── Charts Row ──────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Threat Timeline */}
-        <Card padding="md" className="col-span-8">
+        <Card padding="md" className="col-span-1 xl:col-span-8">
           <CardHeader
             title="Threat Timeline"
             description="Alert volume over the last 7 days"
@@ -331,7 +344,7 @@ const DashboardPage: React.FC = () => {
         </Card>
 
         {/* Severity Distribution */}
-        <Card padding="md" className="col-span-4">
+        <Card padding="md" className="col-span-1 xl:col-span-4">
           <CardHeader title="Severity Distribution" />
           {loading ? (
             <Skeleton className="h-64 rounded-lg" />
@@ -349,9 +362,9 @@ const DashboardPage: React.FC = () => {
       </div>
 
       {/* ── Recent Alerts + Top IPs ─────────────────────────────────────────── */}
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-stretch">
         {/* Recent Alerts */}
-        <Card padding="none" className="col-span-8">
+        <Card padding="none" className="col-span-1 xl:col-span-7 flex flex-col">
           <div className="px-6 py-5 border-b border-soc-border flex items-center justify-between">
             <div>
               <h3 className="text-h3 text-white font-semibold">Recent Alerts</h3>
@@ -380,9 +393,9 @@ const DashboardPage: React.FC = () => {
           ) : recentAlerts.length === 0 ? (
             <EmptyState variant="alerts" className="py-12" />
           ) : (
-            <div className="divide-y divide-soc-border/50">
+            <div className="divide-y divide-soc-border/50 flex-1">
               {recentAlerts.map((alert) => (
-                <div key={alert.id} className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-soc-border/10 transition-colors duration-200">
+                <div key={alert.id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-soc-border/10 transition-colors duration-200">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-lg bg-soc-danger/10 flex items-center justify-center flex-shrink-0">
                       <ShieldAlert size={16} className="text-soc-danger" aria-hidden="true" />
@@ -406,69 +419,69 @@ const DashboardPage: React.FC = () => {
           )}
         </Card>
 
-        {/* Right column: Top IPs + Quick Actions */}
-        <div className="col-span-4 space-y-6">
-          {/* Top Source IPs */}
-          <Card padding="md">
-            <CardHeader title="Top Source IPs" description="Most active attack origins" />
-            {loading ? (
-              <div className="space-y-3">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <Skeleton className="h-3 flex-1 rounded" />
-                    <Skeleton className="w-8 h-4 rounded" />
-                  </div>
-                ))}
-              </div>
-            ) : topIPs.length === 0 ? (
-              <EmptyState variant="alerts" className="py-6" />
-            ) : (
-              <BarChart
-                horizontal
-                labels={topIPs.map((d) => d.ip)}
-                datasets={[{
-                  label: 'Alerts',
-                  data: topIPs.map((d) => d.count),
-                  backgroundColor: `${CHART_COLORS.primary}CC`,
-                  borderColor: CHART_COLORS.primary,
-                  borderWidth: 1,
-                }]}
-                height={180}
-              />
-            )}
-          </Card>
-
-          {/* Quick Actions */}
-          <Card padding="md">
-            <CardHeader title="Quick Actions" />
-            <div className="space-y-2">
-              {[
-                { to: '/logs',      label: 'Upload Log File',      icon: FileText,     variant: 'primary' as const  },
-                { to: '/alerts',    label: 'Review Alerts',        icon: ShieldAlert,  variant: 'secondary' as const },
-                { to: '/reports',   label: 'Generate Report',      icon: Activity,     variant: 'secondary' as const },
-                { to: '/rules',     label: 'Manage Rules',         icon: AlertTriangle, variant: 'ghost' as const   },
-              ].map(({ to, label, icon: Icon, variant }) => (
-                <Link key={to} to={to} className="block">
-                  <Button variant={variant} size="sm" leftIcon={<Icon size={15} />} className="w-full justify-start">
-                    {label}
-                  </Button>
-                </Link>
+        {/* Top Source IPs */}
+        <Card padding="md" className="col-span-1 xl:col-span-5 flex flex-col justify-between">
+          <CardHeader title="Top Source IPs" description="Most active attack origins" />
+          {loading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="h-3 flex-1 rounded" />
+                  <Skeleton className="w-8 h-4 rounded" />
+                </div>
               ))}
             </div>
-          </Card>
-        </div>
+          ) : topIPs.length === 0 ? (
+            <EmptyState variant="alerts" className="py-8" />
+          ) : (
+            <BarChart
+              horizontal
+              labels={topIPs.map((d) => d.ip)}
+              datasets={[{
+                label: 'Alerts',
+                data: topIPs.map((d) => d.count),
+                backgroundColor: `${CHART_COLORS.primary}CC`,
+                borderColor: CHART_COLORS.primary,
+                borderWidth: 1,
+              }]}
+              height={240}
+            />
+          )}
+        </Card>
       </div>
 
-      {/* ── System Status ──────────────────────────────────────────────────── */}
-      <Card padding="md">
-        <CardHeader title="System Status" description="Core service health" />
-        <div className="grid grid-cols-4 gap-x-12">
-          <StatusItem icon={<Database size={16} />} label="SQLite Database" value="Connected" ok={true} />
-          <StatusItem icon={<Server    size={16} />} label="Flask API"       value="Running"   ok={true} />
-          <StatusItem icon={<Wifi      size={16} />} label="Log Ingestion"   value="Active"    ok={true} />
-          <StatusItem icon={<Cpu       size={16} />} label="Detection Engine" value="Online"   ok={true} />
-        </div>
-      </Card>
+      {/* ── Quick Actions + System Status ──────────────────────────────────── */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-stretch">
+        {/* Quick Actions */}
+        <Card padding="md" className="col-span-1 xl:col-span-5">
+          <CardHeader title="Quick Actions" description="Common SOC workflows" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { to: '/logs',    label: 'Upload Log File',  icon: FileText,      variant: 'primary'   as const },
+              { to: '/alerts',  label: 'Review Alerts',    icon: ShieldAlert,   variant: 'secondary' as const },
+              { to: '/reports', label: 'Generate Report',  icon: Activity,      variant: 'secondary' as const },
+              { to: '/rules',   label: 'Manage Rules',     icon: AlertTriangle, variant: 'secondary' as const },
+            ].map(({ to, label, icon: Icon, variant }) => (
+              <Link key={to} to={to} className="block">
+                <Button variant={variant} size="md" leftIcon={<Icon size={15} />} className="w-full justify-start">
+                  {label}
+                </Button>
+              </Link>
+            ))}
+          </div>
+        </Card>
+
+        {/* System Status */}
+        <Card padding="md" className="col-span-1 xl:col-span-7">
+          <CardHeader title="System Status" description="Core service health" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+            <StatusItem icon={<Database size={16} />} label="SQLite Database"  value="Connected" ok={true} />
+            <StatusItem icon={<Server   size={16} />} label="Flask API"        value="Running"   ok={true} />
+            <StatusItem icon={<Wifi     size={16} />} label="Log Ingestion"    value="Active"    ok={true} />
+            <StatusItem icon={<Cpu      size={16} />} label="Detection Engine" value="Online"    ok={true} />
+          </div>
+        </Card>
+      </div>
 
     </div>
   );

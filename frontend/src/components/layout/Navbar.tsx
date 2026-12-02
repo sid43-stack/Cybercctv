@@ -8,7 +8,7 @@
  *   - User profile dropdown (right)
  */
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   Bell,
@@ -17,8 +17,11 @@ import {
   LogOut,
   User,
   Settings,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { NAV_ITEMS } from '@/constants';
+import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
 
 interface NavbarProps {
@@ -35,6 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   notificationCount = 0,
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isDark, toggle } = useTheme();
   const [searchValue, setSearchValue] = useState('');
 
   // Resolve current page title from nav items
@@ -51,8 +56,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         'bg-soc-bg border-b border-soc-border',
         'transition-all duration-200 ease-default',
         sidebarCollapsed
-          ? 'left-[80px]'
-          : 'left-[260px]'
+          ? 'left-[72px]'
+          : 'left-[72px] md:left-[260px]'
       )}
       role="banner"
     >
@@ -75,6 +80,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             placeholder="Search alerts, logs, incidents…"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchValue.trim()) {
+                navigate(`/alerts?search=${encodeURIComponent(searchValue.trim())}`);
+              }
+            }}
             className={cn(
               'w-full bg-soc-card text-white text-caption',
               'border border-soc-border rounded-lg',
@@ -91,8 +101,30 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* ── Right slot ─────────────────────────────────────────────────── */}
       <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
 
+        {/* Live status indicator */}
+        <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-soc-success/10 border border-soc-success/20 text-[11px] font-semibold text-soc-success mr-1">
+          <span className="soc-live-dot h-1.5 w-1.5 rounded-full bg-soc-success" aria-hidden="true" />
+          SOC LIVE
+        </span>
+
+        {/* Theme toggle */}
+        <button
+          onClick={toggle}
+          className={cn(
+            'w-9 h-9 rounded-lg flex items-center justify-center',
+            'text-soc-muted hover:text-white hover:bg-soc-card',
+            'transition-all duration-200 ease-default',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soc-primary/50'
+          )}
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+        </button>
+
         {/* Notification bell */}
         <button
+          onClick={() => navigate('/alerts')}
           className={cn(
             'relative w-9 h-9 rounded-lg flex items-center justify-center',
             'text-soc-muted hover:text-white hover:bg-soc-card',
@@ -165,6 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Menu items */}
                 <DropdownMenu.Item
+                  onSelect={() => navigate('/settings')}
                   className={cn(
                     'flex items-center gap-2.5 px-3 py-2.5 rounded-lg',
                     'text-caption text-soc-muted cursor-pointer outline-none',
@@ -177,6 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </DropdownMenu.Item>
 
                 <DropdownMenu.Item
+                  onSelect={() => navigate('/settings')}
                   className={cn(
                     'flex items-center gap-2.5 px-3 py-2.5 rounded-lg',
                     'text-caption text-soc-muted cursor-pointer outline-none',

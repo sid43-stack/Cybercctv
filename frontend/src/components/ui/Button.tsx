@@ -2,7 +2,7 @@
  * Button — primary interactive element.
  *
  * Variants:
- *   primary   - #2563EB filled (default action)
+ *   primary   - emerald green filled (default action)
  *   secondary - outlined, transparent background
  *   ghost     - no border, subtle hover
  *   danger    - #EF4444 filled (destructive action)

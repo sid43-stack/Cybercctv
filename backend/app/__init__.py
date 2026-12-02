@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
@@ -9,7 +10,16 @@ def create_app():
     app.config.from_object(Config)
     
     # Configure CORS
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    allowed_origins = os.environ.get(
+        'CORS_ORIGINS',
+        'http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:5174,http://localhost:5174',
+    ).split(',')
+    origins = [origin.strip() for origin in allowed_origins if origin.strip()]
+    # Vite automatically selects the next port when 5173 is already occupied.
+    # In demo mode, permit only localhost/127.0.0.1 origins on that alternate port.
+    if app.config['DEMO_MODE']:
+        origins.append(r'^https?://(localhost|127\.0\.0\.1):\d+$')
+    CORS(app, resources={r"/api/*": {"origins": origins}})
     
     # Configure JWT
     jwt = JWTManager(app)

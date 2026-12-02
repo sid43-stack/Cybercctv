@@ -14,6 +14,7 @@ import React, {
   useContext,
   useState,
   useCallback,
+  useMemo,
   useEffect,
   useRef,
 } from 'react';
@@ -64,13 +65,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setTimeout(() => dismiss(id), duration);
   }, [dismiss]);
 
-  const api: ToastAPI = {
+  const api: ToastAPI = useMemo(() => ({
     success: (msg, d) => add('success', msg, d),
     error:   (msg, d) => add('error',   msg, d),
     warning: (msg, d) => add('warning', msg, d),
     info:    (msg, d) => add('info',    msg, d),
     dismiss,
-  };
+  }), [add, dismiss]);
 
   return (
     <ToastContext.Provider value={api}>

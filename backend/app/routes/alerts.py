@@ -4,6 +4,8 @@ from flask_jwt_extended import jwt_required
 from app.models.database import get_db_connection
 
 alerts_bp = Blueprint('alerts', __name__)
+SEVERITIES = {'Info', 'Low', 'Medium', 'High', 'Critical'}
+STATUSES = {'New', 'Acknowledged', 'Resolved'}
 
 @alerts_bp.route('', methods=['GET'])
 @jwt_required()
@@ -71,7 +73,16 @@ def get_alerts():
 @alerts_bp.route('/<int:id>', methods=['PATCH'])
 @jwt_required()
 def update_alert(id):
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    if 'assigned_to' in data:
+        if data['assigned_to'] == '':
+            data['assigned_to'] = None
+        elif data['assigned_to'] is not None and (not isinstance(data['assigned_to'], int) or isinstance(data['assigned_to'], bool)):
+            return jsonify({"message": "Assigned user must be a valid user ID or empty"}), 400
+    if 'status' in data and (not isinstance(data['status'], str) or data['status'] not in STATUSES):
+        return jsonify({"message": "Invalid alert status"}), 400
+    if 'severity' in data and (not isinstance(data['severity'], str) or data['severity'] not in SEVERITIES):
+        return jsonify({"message": "Invalid alert severity"}), 400
     
     conn = get_db_connection()
     try:
@@ -91,6 +102,12 @@ def update_alert(id):
             if updates:
                 params.append(id)
                 cursor.execute(f"UPDATE alerts SET {', '.join(updates)} WHERE id = ?", params)
+                if cursor.rowcount == 0:
+                    return jsonify({"message": "Alert not found"}), 404
+        else:
+            cursor.execute("SELECT id FROM alerts WHERE id = ?", (id,))
+            if not cursor.fetchone():
+                return jsonify({"message": "Alert not found"}), 404
                 
         # Update or create incident
         inc_fields = ['description', 'resolution', 'assigned_to']
@@ -116,7 +133,8 @@ def update_alert(id):
                     (id, data.get('description'), data.get('resolution'), data.get('assigned_to'))
                 )
         conn.commit()
-        return jsonify({"message": "Alert updated successfully"}), 200
+        cursor.execute("SELECT id, event_id, threat_name, severity, status, detected_at FROM alerts WHERE id = ?", (id,))
+        return jsonify({"message": "Alert updated successfully", "alert": dict(cursor.fetchone())}), 200
     except Exception as e:
         return jsonify({"message": str(e)}), 400
     finally:
@@ -130,6 +148,8 @@ def delete_alert(id):
         cursor = conn.cursor()
         cursor.execute("DELETE FROM alerts WHERE id = ?", (id,))
         conn.commit()
+        if cursor.rowcount == 0:
+            return jsonify({"message": "Alert not found"}), 404
         return jsonify({"message": "Alert deleted"}), 200
     finally:
         conn.close()

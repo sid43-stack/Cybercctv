@@ -114,15 +114,28 @@ export const ReportsPage: React.FC = () => {
       toast.success('PDF report generated successfully.');
       setModalOpen(false);
       void fetchReports();
-      // Optionally open the report in a new tab immediately
-      if (res.data.report_url) {
-        window.open(res.data.report_url, '_blank');
-      }
+      if (res.data.report_url) await downloadReport(res.data.report_url.split('/').pop() ?? 'report.pdf');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to generate report.';
       toast.error(msg);
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const downloadReport = async (filename: string) => {
+    try {
+      const response = await reportsApi.download(filename);
+      const url = URL.createObjectURL(response.data as Blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.error('Could not download the report. Please sign in again and retry.');
     }
   };
 
@@ -222,7 +235,7 @@ export const ReportsPage: React.FC = () => {
                       size="sm"
                       variant="ghost"
                       leftIcon={<Download size={14} />}
-                      onClick={() => window.open(report.download_url, '_blank')}
+                      onClick={() => void downloadReport(report.filename)}
                     >
                       Download PDF
                     </Button>

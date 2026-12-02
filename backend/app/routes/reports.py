@@ -46,5 +46,6 @@ def list_reports():
         return jsonify({"message": str(e)}), 500
 
 @reports_bp.route('/<filename>', methods=['GET'])
+@jwt_required()
 def download_report(filename):
     return send_from_directory(Config.REPORT_FOLDER, filename)

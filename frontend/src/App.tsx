@@ -71,7 +71,7 @@ const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <main
         className={cn(
           'min-h-screen pt-16 transition-all duration-200 ease-default bg-soc-bg',
-          collapsed ? 'pl-[80px]' : 'pl-[260px]'
+          collapsed ? 'pl-[72px]' : 'pl-[72px] md:pl-[260px]'
         )}
         id="main-content"
         role="main"

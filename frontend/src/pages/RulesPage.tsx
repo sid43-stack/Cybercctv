@@ -15,9 +15,11 @@ import {
 } from '@/components/ui';
 import { rulesApi } from '@/api/services';
 import type { DetectionRule, SeverityLevel } from '@/types';
+import { useAuthContext } from '@/contexts/AuthContext';
 
 export const RulesPage: React.FC = () => {
   const toast = useToast();
+  const { isAdmin } = useAuthContext();
 
   const [rules, setRules] = useState<DetectionRule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,14 +107,6 @@ export const RulesPage: React.FC = () => {
     if (!ruleName.trim()) { toast.error('Rule name is required.'); return; }
     if (!pattern.trim()) { toast.error('Regex pattern is required.'); return; }
     
-    // Check if regex is valid before sending to backend
-    try {
-      new RegExp(pattern);
-    } catch {
-      toast.error('Invalid regular expression pattern.');
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       if (editRule) {
@@ -185,14 +179,14 @@ export const RulesPage: React.FC = () => {
           >
             Refresh
           </Button>
-          <Button
+          {isAdmin && <Button
             variant="primary"
             size="sm"
             leftIcon={<Plus size={15} />}
             onClick={handleOpenCreateModal}
           >
             Create Rule
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -218,11 +212,11 @@ export const RulesPage: React.FC = () => {
         <Card>
           <EmptyState
             variant="rules"
-            action={
+            action={isAdmin ? (
               <Button variant="primary" leftIcon={<Plus size={15} />} onClick={handleOpenCreateModal}>
                 Create Custom Rule
               </Button>
-            }
+            ) : undefined}
           />
         </Card>
       ) : (
@@ -251,11 +245,12 @@ export const RulesPage: React.FC = () => {
                 <Switch
                   checked={rule.enabled}
                   onCheckedChange={() => handleToggleEnabled(rule.id, rule.enabled)}
+                  disabled={!isAdmin}
                   label={rule.enabled ? 'Enabled' : 'Disabled'}
                   className="text-xs font-semibold text-soc-muted"
                 />
 
-                <div className="flex gap-1.5">
+                {isAdmin && <div className="flex gap-1.5">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -273,7 +268,7 @@ export const RulesPage: React.FC = () => {
                   >
                     Delete
                   </Button>
-                </div>
+                </div>}
               </div>
             </Card>
           ))}

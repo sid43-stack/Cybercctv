@@ -18,19 +18,21 @@ import { alertsApi } from '@/api/services';
 import type { Alert, SeverityLevel, AlertStatus } from '@/types';
 import { formatTimestamp, padId } from '@/lib/utils';
 import { useAuthContext } from '@/contexts/AuthContext';
+import { useSearchParams } from 'react-router-dom';
 
 const PAGE_SIZE = 10;
 
 export const AlertsPage: React.FC = () => {
   const toast = useToast();
   const { user } = useAuthContext();
+  const [searchParams] = useSearchParams();
 
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
   // Filters
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [severityFilter, setSeverityFilter] = useState('ALL');
   
@@ -74,6 +76,8 @@ export const AlertsPage: React.FC = () => {
   useEffect(() => {
     void fetchAlerts();
   }, [fetchAlerts]);
+
+  useEffect(() => setSearch(searchParams.get('search') ?? ''), [searchParams]);
 
   // ── Filtered & Searched Alerts ──────────────────────────────────────────────
 
@@ -127,7 +131,7 @@ export const AlertsPage: React.FC = () => {
         severity: severityVal,
         description: incDesc,
         resolution: incRes,
-        assigned_to: assignedToSelf && user ? user.id : '' as any,
+        assigned_to: assignedToSelf && user ? user.id : null,
       };
 
       await alertsApi.patch(selectedAlert.id, payload);

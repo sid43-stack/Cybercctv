@@ -27,11 +27,13 @@ apiClient.interceptors.request.use(
   (error: AxiosError) => Promise.reject(error)
 );
 
-// ─── Response Interceptor: Handle 401 session expiry ─────────────────────────
+// ─── Response Interceptor: Handle 401/422 invalid/expired JWT session ────────
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const hadAuthHeader = Boolean(error.config?.headers?.Authorization);
+    if (status === 401 || (status === 422 && hadAuthHeader)) {
       // Clear stale credentials and redirect to login
       localStorage.removeItem('token');
       localStorage.removeItem('user');

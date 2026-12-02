@@ -55,6 +55,14 @@ All backend endpoints are prefixed with `/api` and expect/return JSON payloads. 
   }
   ```
 
+### `POST /api/auth/password-reset/request`
+- **Request**: `{ "email": "john@example.com" }`
+- **Response**: Generic confirmation. In local demo mode, includes `demo_reset_token` for manual entry; the one-time token expires after 20 minutes.
+
+### `POST /api/auth/password-reset/confirm`
+- **Request**: `{ "token": "one-time-token", "password": "new-password" }`
+- **Response**: Confirmation that the password changed. Tokens can be used once.
+
 ---
 
 ## Logs
@@ -179,7 +187,7 @@ All backend endpoints are prefixed with `/api` and expect/return JSON payloads. 
 - **Response (200 OK)**: Array of rules.
 
 ### `POST /api/rules`
-- **Headers**: `Authorization: Bearer <token>` (Admin only)
+- **Headers**: `Authorization: Bearer <token>` (Admin only; enforced by the API)
 - **Request**:
   ```json
   {
@@ -191,10 +199,10 @@ All backend endpoints are prefixed with `/api` and expect/return JSON payloads. 
 - **Response (201 Created)**: Created rule object.
 
 ### `PUT /api/rules/:id`
-- **Headers**: `Authorization: Bearer <token>` (Admin only)
+- **Headers**: `Authorization: Bearer <token>` (Admin only; enforced by the API)
 - **Request**: Update name, pattern, severity, or enabled status.
 - **Response (200 OK)**: Updated rule object.
 
 ### `DELETE /api/rules/:id`
-- **Headers**: `Authorization: Bearer <token>` (Admin only)
+- **Headers**: `Authorization: Bearer <token>` (Admin only; enforced by the API)
 - **Response (200 OK)**: Success message.

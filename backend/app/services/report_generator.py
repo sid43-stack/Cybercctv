@@ -1,5 +1,6 @@
 import os
 import uuid
+from xml.sax.saxutils import escape
 from datetime import datetime
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
@@ -33,7 +34,7 @@ class ReportGenerator:
         # Executive Summary
         if summary:
             elements.append(Paragraph("Executive Summary", heading_style))
-            elements.append(Paragraph(summary, styles['Normal']))
+            elements.append(Paragraph(escape(summary).replace('\n', '<br/>'), styles['Normal']))
             elements.append(Spacer(1, 20))
             
         # Fetch Alerts

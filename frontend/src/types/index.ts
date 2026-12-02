@@ -86,7 +86,7 @@ export interface AlertPatchPayload {
   severity?: SeverityLevel;
   description?: string;
   resolution?: string;
-  assigned_to?: number | '';
+  assigned_to?: number | null;
 }
 
 // ─── Detection Rule Types ─────────────────────────────────────────────────────

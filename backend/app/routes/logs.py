@@ -1,6 +1,7 @@
 import os
 import json
 import datetime
+import uuid
 from collections import defaultdict
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
@@ -25,7 +26,9 @@ def upload():
         
     if file:
         filename = secure_filename(file.filename)
-        filepath = os.path.join(Config.UPLOAD_FOLDER, filename)
+        if not filename:
+            return jsonify({"message": "Invalid filename"}), 400
+        filepath = os.path.join(Config.UPLOAD_FOLDER, f"{uuid.uuid4().hex}_{filename}")
         file.save(filepath)
         
         total_processed = 0
@@ -37,7 +40,7 @@ def upload():
             log_entries = []
             
             # 1. Parse and store log lines in log_events first
-            with open(filepath, 'r') as f:
+            with open(filepath, 'r', encoding='utf-8-sig', errors='replace') as f:
                 for line in f:
                     line = line.strip()
                     if not line:
@@ -160,6 +163,8 @@ def upload():
             return jsonify({"message": str(e)}), 500
         finally:
             conn.close()
+            if os.path.exists(filepath):
+                os.remove(filepath)
 
 @logs_bp.route('', methods=['GET'])
 @jwt_required()

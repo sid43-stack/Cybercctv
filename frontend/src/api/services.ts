@@ -21,7 +21,7 @@ import type {
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export const authApi = {
-  register: (payload: { name: string; email: string; password: string; role?: string }) =>
+  register: (payload: { name: string; email: string; password: string }) =>
     apiClient.post<{ message: string; user_id: number }>('/auth/register', payload),
 
   login: (payload: { email: string; password: string }) =>
@@ -29,6 +29,12 @@ export const authApi = {
 
   profile: () =>
     apiClient.get<User>('/auth/profile'),
+
+  requestPasswordReset: (email: string) =>
+    apiClient.post<{ message: string; demo_reset_token?: string }>('/auth/password-reset/request', { email }),
+
+  confirmPasswordReset: (token: string, password: string) =>
+    apiClient.post<{ message: string }>('/auth/password-reset/confirm', { token, password }),
 };
 
 // ─── Logs ─────────────────────────────────────────────────────────────────────
@@ -70,6 +76,9 @@ export const reportsApi = {
 
   list: () =>
     apiClient.get<Report[]>('/reports'),
+
+  download: (filename: string) =>
+    apiClient.get(`/reports/${encodeURIComponent(filename)}`, { responseType: 'blob' }),
 };
 
 // ─── Detection Rules ──────────────────────────────────────────────────────────

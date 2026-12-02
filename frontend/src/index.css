@@ -1,5 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
+:root {
+  color-scheme: dark;
+  --soc-bg: 10 13 12;
+  --soc-card: 17 22 20;
+  --soc-border: 38 48 43;
+  --soc-muted: 156 168 162;
+  --soc-subtle: 104 117 111;
+  --soc-primary: 16 185 129;
+  --soc-success: 34 197 94;
+  --soc-warning: 245 158 11;
+  --soc-danger: 239 68 68;
+  --soc-orange: 244 63 94;
+  --soc-surface: 13 17 15;
+  --soc-elevated: 25 32 29;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -22,18 +38,26 @@
     @apply bg-soc-bg text-white font-sans;
     min-height: 100vh;
     overflow-x: hidden;
+    background-image: radial-gradient(ellipse at 78% -18%, rgba(16, 185, 129, .10), transparent 44%);
   }
 
   /* Light theme overrides */
   body.theme-light {
-    @apply bg-slate-50 text-slate-900;
-    --soc-bg:      #F8FAFC;
-    --soc-card:    #FFFFFF;
-    --soc-border:  #E2E8F0;
-    --soc-muted:   #64748B;
-    --soc-subtle:  #94A3B8;
-    --soc-surface: #F1F5F9;
-    --soc-elevated:#FFFFFF;
+    color-scheme: light;
+    --soc-bg: 242 244 243;
+    --soc-card: 255 255 255;
+    --soc-border: 221 227 224;
+    --soc-muted: 75 88 82;
+    --soc-subtle: 112 126 119;
+    --soc-primary: 5 150 105;
+    --soc-success: 22 163 74;
+    --soc-warning: 217 119 6;
+    --soc-danger: 220 38 38;
+    --soc-orange: 225 29 72;
+    --soc-surface: 234 238 236;
+    --soc-elevated: 226 231 228;
+    @apply bg-soc-bg text-slate-900;
+    background-image: radial-gradient(ellipse at 78% -18%, rgba(5, 150, 105, .05), transparent 44%);
   }
 
   /* Custom thin scrollbars for data-dense SOC views */
@@ -53,7 +77,7 @@
 
   /* Global focus ring — design-system consistent */
   :focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid #10B981;
     outline-offset: 2px;
     border-radius: 4px;
   }

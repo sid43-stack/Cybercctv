@@ -9,24 +9,24 @@ export default {
       // ─── Color Palette ───────────────────────────────────────────────────────
       colors: {
         // Layout
-        'soc-bg':      '#0F172A', // Page background
-        'soc-card':    '#1E293B', // Card / panel background
-        'soc-border':  '#334155', // Borders
-        'soc-muted':   '#94A3B8', // Secondary text
-        'soc-subtle':  '#64748B', // Tertiary text / placeholder
+        'soc-bg':      'rgb(var(--soc-bg) / <alpha-value>)',
+        'soc-card':    'rgb(var(--soc-card) / <alpha-value>)',
+        'soc-border':  'rgb(var(--soc-border) / <alpha-value>)',
+        'soc-muted':   'rgb(var(--soc-muted) / <alpha-value>)',
+        'soc-subtle':  'rgb(var(--soc-subtle) / <alpha-value>)',
 
         // Brand
-        'soc-primary': '#2563EB', // Blue — primary action
+        'soc-primary': 'rgb(var(--soc-primary) / <alpha-value>)',
 
         // Semantic
-        'soc-success': '#22C55E', // Green
-        'soc-warning': '#F59E0B', // Amber
-        'soc-danger':  '#EF4444', // Red
-        'soc-orange':  '#F97316', // High severity
+        'soc-success': 'rgb(var(--soc-success) / <alpha-value>)',
+        'soc-warning': 'rgb(var(--soc-warning) / <alpha-value>)',
+        'soc-danger':  'rgb(var(--soc-danger) / <alpha-value>)',
+        'soc-orange':  'rgb(var(--soc-orange) / <alpha-value>)',
 
         // Surface hierarchy (for subtle differentiation)
-        'soc-surface':  '#0B1221', // Darker input / code backgrounds
-        'soc-elevated': '#253349', // Slightly elevated panels
+        'soc-surface':  'rgb(var(--soc-surface) / <alpha-value>)',
+        'soc-elevated': 'rgb(var(--soc-elevated) / <alpha-value>)',
       },
 
       // ─── Typography ──────────────────────────────────────────────────────────

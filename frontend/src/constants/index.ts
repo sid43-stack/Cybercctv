@@ -20,17 +20,18 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
+  group: 'Monitoring' | 'Operations' | 'System';
 }
 
-/** Sidebar navigation in exact order specified by product requirements. */
+/** Sidebar navigation grouped logically for clean SOC arrangement. */
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard',  label: 'Dashboard',        icon: LayoutDashboard },
-  { to: '/logs',       label: 'Upload Logs',       icon: UploadCloud    },
-  { to: '/alerts',     label: 'Alerts',            icon: ShieldAlert    },
-  { to: '/incidents',  label: 'Incidents',         icon: Siren          },
-  { to: '/reports',    label: 'Reports',           icon: FileText       },
-  { to: '/rules',      label: 'Detection Rules',   icon: FileCode2      },
-  { to: '/settings',   label: 'Settings',          icon: Settings       },
+  { to: '/dashboard',  label: 'Dashboard',        icon: LayoutDashboard, group: 'Monitoring' },
+  { to: '/alerts',     label: 'Alerts',            icon: ShieldAlert,     group: 'Monitoring' },
+  { to: '/incidents',  label: 'Incidents',         icon: Siren,           group: 'Monitoring' },
+  { to: '/logs',       label: 'Upload Logs',       icon: UploadCloud,     group: 'Operations' },
+  { to: '/rules',      label: 'Detection Rules',   icon: FileCode2,       group: 'Operations' },
+  { to: '/reports',    label: 'Reports',           icon: FileText,        group: 'Operations' },
+  { to: '/settings',   label: 'Settings',          icon: Settings,        group: 'System'     },
 ];
 
 // ─── Severity ─────────────────────────────────────────────────────────────────
@@ -115,14 +116,14 @@ export const STATUS_CONFIG: Record<AlertStatus, StatusConfig> = {
 
 /** Shared Chart.js color palette for consistent enterprise chart styling. */
 export const CHART_COLORS = {
-  primary:  '#2563EB',
+  primary:  '#10B981',
   success:  '#22C55E',
   warning:  '#F59E0B',
   danger:   '#EF4444',
-  orange:   '#F97316',
-  muted:    '#94A3B8',
-  grid:     'rgba(51,65,85,0.5)',
-  tooltip:  '#1E293B',
+  orange:   '#F43F5E',
+  muted:    '#9CA8A2',
+  grid:     'rgba(156,168,162,0.14)',
+  tooltip:  '#111614',
 };
 
 /** Severity donut chart color order. */
@@ -130,6 +131,6 @@ export const SEVERITY_CHART_COLORS: string[] = [
   '#94A3B8', // Info
   '#22C55E', // Low
   '#F59E0B', // Medium
-  '#F97316', // High
+  '#F43F5E', // High
   '#EF4444', // Critical
 ];

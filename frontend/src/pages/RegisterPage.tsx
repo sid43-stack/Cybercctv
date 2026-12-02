@@ -1,7 +1,7 @@
 /**
  * RegisterPage — new user registration form.
  *
- * Fields: Full name, email, password, confirm password, role (User/Admin)
+ * Fields: Full name, email, password, confirm password.
  * Validates all fields client-side before submitting.
  * On success, auto-logs in via the login endpoint and redirects to dashboard.
  */
@@ -9,7 +9,7 @@ import React, { useState, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { AuthLayout } from '@/components/auth/AuthLayout';
-import { Button, Field, Input, Select } from '@/components/ui';
+import { Button, Field, Input } from '@/components/ui';
 import { authApi } from '@/api/services';
 import { useAuthContext } from '@/contexts/AuthContext';
 
@@ -18,7 +18,6 @@ interface FormState {
   email: string;
   password: string;
   confirm: string;
-  role: string;
 }
 
 interface FormErrors {
@@ -61,7 +60,7 @@ const RegisterPage: React.FC = () => {
   const { login }  = useAuthContext();
 
   const [values, setValues] = useState<FormState>({
-    name: '', email: '', password: '', confirm: '', role: 'User',
+    name: '', email: '', password: '', confirm: '',
   });
   const [errors, setErrors]   = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
@@ -86,7 +85,6 @@ const RegisterPage: React.FC = () => {
         name: values.name.trim(),
         email: values.email,
         password: values.password,
-        role: values.role,
       });
       // Auto-login after registration
       const loginRes = await authApi.login({ email: values.email, password: values.password });
@@ -118,6 +116,9 @@ const RegisterPage: React.FC = () => {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <p className="rounded-xl border border-soc-primary/20 bg-soc-primary/5 px-3 py-2 text-xs leading-5 text-soc-muted">
+          The first account on a fresh database becomes the project administrator. New accounts are analyst accounts.
+        </p>
         {/* Full name */}
         <Field id={nameId} label="Full name" required error={errors.name}>
           <Input
@@ -147,22 +148,6 @@ const RegisterPage: React.FC = () => {
             disabled={loading}
           />
         </Field>
-
-        {/* Role */}
-        <div>
-          <label className="block text-caption font-semibold text-soc-muted mb-2" htmlFor="role-select">
-            Role
-          </label>
-          <Select
-            id="role-select"
-            value={values.role}
-            onValueChange={(v) => setValues((prev) => ({ ...prev, role: v }))}
-            options={[
-              { value: 'User',  label: 'Analyst (User)' },
-              { value: 'Admin', label: 'Administrator'  },
-            ]}
-          />
-        </div>
 
         {/* Password */}
         <Field id={passwordId} label="Password" required error={errors.password}
